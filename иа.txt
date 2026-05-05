@@ -1,0 +1,50 @@
+self.filter_genre['values'] = genres
+    
+    def update_table(self, books_to_show=None):
+        """Обновление таблицы книг"""
+        # Очистка таблицы
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+        
+        # Добавление книг в таблицу
+        if books_to_show is None:
+            books_to_show = self.books
+        
+        for book in books_to_show:
+            self.tree.insert("", "end", values=(
+                book['title'],
+                book['author'],
+                book['genre'],
+                book['pages']
+            ))
+    
+    def clear_inputs(self):
+        """Очистка полей ввода"""
+        self.title_entry.delete(0, tk.END)
+        self.author_entry.delete(0, tk.END)
+        self.genre_entry.delete(0, tk.END)
+        self.pages_entry.delete(0, tk.END)
+    
+    def save_books(self):
+        """Сохранение данных в JSON"""
+        try:
+            with open("books.json", "w", encoding="utf-8") as file:
+                json.dump(self.books, file, ensure_ascii=False, indent=4)
+        except Exception as e:
+            messagebox.showerror("Ошибка", f"Не удалось сохранить данные: {e}")
+    
+    def load_books(self):
+        """Загрузка данных из JSON"""
+        if os.path.exists("books.json"):
+            try:
+                with open("books.json", "r", encoding="utf-8") as file:
+                    self.books = json.load(file)
+                self.update_table()
+                self.update_genre_filter()
+            except Exception as e:
+                messagebox.showerror("Ошибка", f"Не удалось загрузить данные: {e}")
+
+if name == "main":
+    root = tk.Tk()
+    app = BookTracker(root)
+    root.mainloop()
